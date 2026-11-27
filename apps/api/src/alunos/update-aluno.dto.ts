@@ -15,11 +15,6 @@ export class UpdateAlunoDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  matricula?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
   @IsIn(
     ['Ativo', 'Inativo', 'Concluído'],
     {

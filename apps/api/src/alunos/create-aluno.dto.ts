@@ -4,6 +4,10 @@ import {
   IsString,
   IsOptional,
   IsIn,
+  Matches,
+  IsInt,
+  Min,
+  Max,
 } from 'class-validator';
 
 export class CreateAlunoDto {
@@ -11,9 +15,10 @@ export class CreateAlunoDto {
   @IsNotEmpty({ message: 'O nome é obrigatório.' })
   nome!: string;
 
-  @IsString({ message: 'A matrícula deve ser um texto.' })
-  @IsNotEmpty({ message: 'A matrícula é obrigatória.' })
-  matricula!: string;
+  @IsInt({ message: 'O ano de ingresso deve ser um número inteiro.' })
+  @Min(2000)
+  @Max(2100)
+  anoIngresso!: number;
 
   @IsOptional()
   @IsString()

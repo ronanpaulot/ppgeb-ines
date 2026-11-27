@@ -40,8 +40,34 @@ export class AlunosService {
 
   async cadastrar(dados: CreateAlunoDto) {
   try {
-    return await this.prisma.aluno.create({
-      data: dados,
+    return await this.prisma.$transaction(async (tx) => {
+      const sequencia = await tx.matriculaSequencia.upsert({
+        where: {
+          anoIngresso: dados.anoIngresso,
+        },
+        create: {
+          anoIngresso: dados.anoIngresso,
+          ultimoSequencial: 1,
+        },
+        update: {
+          ultimoSequencial: {
+            increment: 1,
+          },
+        },
+      });
+
+      const matricula = `30.${dados.anoIngresso}.${String(
+        sequencia.ultimoSequencial,
+      ).padStart(2, '0')}`;
+
+      return tx.aluno.create({
+        data: {
+          nome: dados.nome,
+          matricula,
+          anoIngresso: dados.anoIngresso,
+          ...(dados.situacao ? { situacao: dados.situacao } : {}),
+        },
+      });
     });
   } catch (erro) {
     if (
@@ -57,7 +83,7 @@ export class AlunosService {
 
     throw erro;
   }
-}
+  }
 
   async atualizar(id: number, dados: UpdateAlunoDto) {
     await this.buscarPorId(id);
