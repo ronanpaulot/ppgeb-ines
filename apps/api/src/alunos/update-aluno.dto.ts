@@ -1,5 +1,22 @@
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+
 export class UpdateAlunoDto {
-    nome?: string;
-    matricula?: string;
-    situacao?: string;
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  nome?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  matricula?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  situacao?: string;
 }
