@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
@@ -37,11 +38,26 @@ export class AlunosService {
     return aluno;
   }
 
-  cadastrar(dados: CreateAlunoDto) {
-    return this.prisma.aluno.create({
+  async cadastrar(dados: CreateAlunoDto) {
+  try {
+    return await this.prisma.aluno.create({
       data: dados,
     });
+  } catch (erro) {
+    if (
+      typeof erro === 'object' &&
+      erro !== null &&
+      'code' in erro &&
+      erro.code === 'P2002'
+    ) {
+      throw new ConflictException(
+        'Já existe um aluno cadastrado com esta matrícula.',
+      );
+    }
+
+    throw erro;
   }
+}
 
   async atualizar(id: number, dados: UpdateAlunoDto) {
     await this.buscarPorId(id);
