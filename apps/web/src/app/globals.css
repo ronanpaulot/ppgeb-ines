@@ -1,26 +1,46 @@
+
 @import "tailwindcss";
 
+/* Identidade visual do PPGEB */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Cores principais */
+  --background: #f7f8fa;
+  --foreground: #292929;
+  --primary: #f5b900;
+  --primary-hover: #e5a900;
+
+  /* Superfícies e divisões */
+  --surface: #ffffff;
+  --surface-muted: #f1f3f5;
+  --border: #e5e7eb;
+
+  /* Textos */
+  --text-primary: #292929;
+  --text-secondary: #64748b;
+
+  /* Cores auxiliares */
+  --accent-soft: #fff7db;
+  --success: #287044;
+  --success-soft: #eaf4ec;
+  --danger: #b42318;
+  --danger-soft: #fef0ef;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
+  min-height: 100vh;
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
