@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
 interface Aluno {
   id: number;
@@ -17,23 +17,24 @@ export default function AlunoDetalhes() {
 
   const [aluno, setAluno] = useState<Aluno | null>(null);
   const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState("");
+  const [editando, setEditando] = useState(false);
+  const [nome, setNome] = useState("");
+  const [situacao, setSituacao] = useState("");
 
   useEffect(() => {
     async function buscarAluno() {
       try {
-        const resposta = await fetch(
-          `http://localhost:3001/api/alunos/${id}`,
-        );
+        const resposta = await fetch(`http://localhost:3001/api/alunos/${id}`);
 
         if (!resposta.ok) {
-          throw new Error('Não foi possível localizar o aluno.');
+          throw new Error("Não foi possível localizar o aluno.");
         }
 
         const resultado: Aluno = await resposta.json();
         setAluno(resultado);
       } catch {
-        setErro('Não foi possível carregar os dados do aluno.');
+        setErro("Não foi possível carregar os dados do aluno.");
       } finally {
         setCarregando(false);
       }
@@ -42,8 +43,46 @@ export default function AlunoDetalhes() {
     buscarAluno();
   }, [id]);
 
+  function iniciarEdicao() {
+    setNome(aluno!.nome);
+    setSituacao(aluno!.situacao);
+    setEditando(true);
+  }
+
+  function cancelarEdicao() {
+    setEditando(false);
+  }
+
+  async function salvarEdicao() {
+    try {
+      const resposta = await fetch(`http://localhost:3001/api/alunos/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nome,
+          situacao,
+        }),
+      });
+
+      if (!resposta.ok) {
+        throw new Error("Não foi possível atualizar o aluno.");
+      }
+
+      const alunoAtualizado: Aluno = await resposta.json();
+
+      setAluno(alunoAtualizado);
+      setEditando(false);
+    } catch {
+      setErro("Não foi possível salvar as alterações.");
+    }
+  }
+
   if (carregando) {
-    return <p className="text-sm text-slate-500">Carregando dados do aluno...</p>;
+    return (
+      <p className="text-sm text-slate-500">Carregando dados do aluno...</p>
+    );
   }
 
   if (erro || !aluno) {
@@ -51,7 +90,7 @@ export default function AlunoDetalhes() {
       <div className="rounded-xl border border-red-200 bg-white p-6">
         <h1 className="font-semibold text-red-700">Aluno não encontrado</h1>
         <p className="mt-2 text-sm text-slate-600">
-          {erro || 'Não existem dados para este aluno.'}
+          {erro || "Não existem dados para este aluno."}
         </p>
       </div>
     );
@@ -89,45 +128,116 @@ export default function AlunoDetalhes() {
           <span className="inline-flex w-fit items-center rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
             {aluno.situacao}
           </span>
+          {!editando && (
+            <button
+              onClick={iniciarEdicao}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Editar aluno
+            </button>
+          )}
         </div>
       </section>
 
       {/* Dados cadastrais */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-800">
-          Dados cadastrais
-        </h2>
+      {editando ? (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-800">
+            Editar dados cadastrais
+          </h2>
 
-        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <div className="mt-5 space-y-2">
+            <label
+              htmlFor="nome"
+              className="block text-sm font-medium text-slate-700"
+            >
               Nome completo
-            </p>
-            <p className="mt-1 text-sm text-slate-700">Nome do aluno</p>
+            </label>
+
+            <input
+              id="nome"
+              type="text"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
           </div>
 
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Matrícula
-            </p>
-            <p className="mt-1 text-sm text-slate-700">30.2026.01</p>
-          </div>
-
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Ano de ingresso
-            </p>
-            <p className="mt-1 text-sm text-slate-700">2026</p>
-          </div>
-
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <div className="mt-5 space-y-2">
+            <label
+              htmlFor="situacao"
+              className="block text-sm font-medium text-slate-700"
+            >
               Situação acadêmica
-            </p>
-            <p className="mt-1 text-sm text-slate-700">Ativo</p>
+            </label>
+
+            <select
+              id="situacao"
+              value={situacao}
+              onChange={(e) => setSituacao(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+              <option value="Concluído">Concluído</option>
+            </select>
           </div>
-        </div>
-      </section>
+
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={cancelarEdicao}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="button"
+              onClick={salvarEdicao}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-800">
+            Dados cadastrais
+          </h2>
+
+          <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                Nome completo
+              </p>
+              <p className="mt-1 text-sm text-slate-700">{aluno.nome}</p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                Matrícula
+              </p>
+              <p className="mt-1 text-sm text-slate-700">{aluno.matricula}</p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                Ano de ingresso
+              </p>
+              <p className="mt-1 text-sm text-slate-700">{aluno.anoIngresso}</p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                Situação acadêmica
+              </p>
+              <p className="mt-1 text-sm text-slate-700">{aluno.situacao}</p>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
