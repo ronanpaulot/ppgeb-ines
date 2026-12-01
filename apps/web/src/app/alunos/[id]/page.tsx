@@ -79,15 +79,15 @@ export default function AlunoDetalhes() {
           <div>
             <p className="text-sm text-slate-500">Identificação</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-800">
-              Nome do aluno
+              {aluno.nome}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Matrícula: 30.2026.01
+              Matrícula: {aluno.matricula}
             </p>
           </div>
 
           <span className="inline-flex w-fit items-center rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
-            Ativo
+            {aluno.situacao}
           </span>
         </div>
       </section>

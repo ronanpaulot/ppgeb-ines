@@ -61,7 +61,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
         {/* Alunos */}
         <Link
-            href="/"
+            href="/alunos"
             className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
             pathname.startsWith('/alunos')
                 ? 'bg-amber-100 text-amber-900 font-semibold'
