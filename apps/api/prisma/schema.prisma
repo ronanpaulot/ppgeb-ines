@@ -12,7 +12,7 @@ model Aluno {
   nome String
   matricula String @unique
   situacao String @default("Ativo")
-  anoIngresso Int?
+  anoIngresso Int
 }
 
 model MatriculaSequencia {

@@ -8,7 +8,7 @@ interface Aluno {
   nome: string;
   matricula: string;
   situacao: string;
-  anoIngresso: number | null;
+  anoIngresso: number;
 }
 
 export default function AlunoDetalhes() {
@@ -20,6 +20,7 @@ export default function AlunoDetalhes() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [editando, setEditando] = useState(false);
+  const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [nome, setNome] = useState("");
   const [situacao, setSituacao] = useState("");
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
@@ -48,17 +49,25 @@ export default function AlunoDetalhes() {
   }, [id]);
 
   function iniciarEdicao() {
+    if (!aluno) return;
+
     setNome(aluno!.nome);
     setSituacao(aluno!.situacao);
     setEditando(true);
   }
 
   function cancelarEdicao() {
+    if (!aluno) return;
+
+    setNome(aluno.nome);
+    setSituacao(aluno.situacao);
     setEditando(false);
   }
 
   async function salvarEdicao() {
     try {
+      setErro("");
+      setSalvandoEdicao(true);
       const resposta = await fetch(`http://localhost:3001/api/alunos/${id}`, {
         method: "PUT",
         headers: {
@@ -80,6 +89,8 @@ export default function AlunoDetalhes() {
       setEditando(false);
     } catch {
       setErro("Não foi possível salvar as alterações.");
+    } finally {
+      setSalvandoEdicao(false);
     }
   }
 
@@ -228,9 +239,10 @@ export default function AlunoDetalhes() {
             <button
               type="button"
               onClick={salvarEdicao}
+              disabled={salvandoEdicao}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              Salvar alterações
+              {salvandoEdicao ? "Salvando..." : "Salvar alterações"}
             </button>
           </div>
         </section>
@@ -287,7 +299,10 @@ export default function AlunoDetalhes() {
           <div className="mt-5 flex justify-end gap-3">
             <button
               type="button"
-              onClick={() => setConfirmarExclusao(false)}
+              onClick={() => {
+                setConfirmarExclusao(false);
+                setErroExclusao("");
+              }}
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancelar

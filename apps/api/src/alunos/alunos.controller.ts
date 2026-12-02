@@ -1,13 +1,20 @@
-import { Body, Controller, Get, Post, Param, Put, Delete } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Param,
+  Put,
+  Delete,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { AlunosService } from './alunos.service';
 import { CreateAlunoDto } from './create-aluno.dto';
 import { UpdateAlunoDto } from './update-aluno.dto';
 
 @Controller('alunos')
 export class AlunosController {
-  constructor(
-    private readonly alunosService: AlunosService,
-  ) {}
+  constructor(private readonly alunosService: AlunosService) {}
 
   @Get()
   listarTodos() {
@@ -15,22 +22,22 @@ export class AlunosController {
   }
 
   @Get(':id')
-  buscarPorId(@Param('id') id:string){
-      return this.alunosService.buscarPorId(Number(id));
+  buscarPorId(@Param('id', ParseIntPipe) id: number) {
+    return this.alunosService.buscarPorId(id);
   }
 
   @Put(':id')
   atualizar(
-    @Param('id') id:string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dados: UpdateAlunoDto,
   ) {
-    return this.alunosService.atualizar(Number(id), dados)
+    return this.alunosService.atualizar(id, dados);
   }
 
   @Delete(':id')
-  excluir(@Param('id') id:string){
-    return this.alunosService.excluir(Number(id));
-  }  
+  excluir(@Param('id', ParseIntPipe) id: number) {
+    return this.alunosService.excluir(id);
+  }
 
   @Post()
   cadastrar(@Body() dados: CreateAlunoDto) {
