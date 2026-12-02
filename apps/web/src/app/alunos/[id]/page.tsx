@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 interface Aluno {
   id: number;
@@ -13,6 +13,7 @@ interface Aluno {
 
 export default function AlunoDetalhes() {
   const params = useParams();
+  const router = useRouter();
   const id = params.id;
 
   const [aluno, setAluno] = useState<Aluno | null>(null);
@@ -21,6 +22,9 @@ export default function AlunoDetalhes() {
   const [editando, setEditando] = useState(false);
   const [nome, setNome] = useState("");
   const [situacao, setSituacao] = useState("");
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState("");
 
   useEffect(() => {
     async function buscarAluno() {
@@ -79,6 +83,26 @@ export default function AlunoDetalhes() {
     }
   }
 
+  async function excluirAluno() {
+    try {
+      setExcluindo(true);
+      setErroExclusao("");
+
+      const resposta = await fetch(`http://localhost:3001/api/alunos/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!resposta.ok) {
+        throw new Error("Não foi possível excluir o aluno.");
+      }
+
+      router.push("/alunos");
+    } catch {
+      setErroExclusao("Não foi possível excluir o aluno.");
+      setExcluindo(false);
+    }
+  }
+
   if (carregando) {
     return (
       <p className="text-sm text-slate-500">Carregando dados do aluno...</p>
@@ -129,12 +153,21 @@ export default function AlunoDetalhes() {
             {aluno.situacao}
           </span>
           {!editando && (
-            <button
-              onClick={iniciarEdicao}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              Editar aluno
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={iniciarEdicao}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Editar aluno
+              </button>
+
+              <button
+                onClick={() => setConfirmarExclusao(true)}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+              >
+                Excluir aluno
+              </button>
+            </div>
           )}
         </div>
       </section>
@@ -237,6 +270,38 @@ export default function AlunoDetalhes() {
             </div>
           </div>
         </section>
+      )}
+
+      {confirmarExclusao && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-6">
+          <h2 className="font-semibold text-red-800">Confirmar exclusão</h2>
+          <p className="mt-2 text-sm text-red-700">
+            Tem certeza de que deseja excluir este aluno? Esta operação não
+            poderá ser desfeita.
+          </p>
+          {erroExclusao && (
+            <p className="mt-3 text-sm font-medium text-red-700">
+              {erroExclusao}
+            </p>
+          )}
+          <div className="mt-5 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setConfirmarExclusao(false)}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={excluirAluno}
+              disabled={excluindo}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+            >
+              {excluindo ? "Excluindo..." : "Confirmar exclusão"}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
