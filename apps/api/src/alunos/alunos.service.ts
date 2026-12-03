@@ -36,13 +36,21 @@ export class AlunosService {
       where: {
         id,
       },
+      include: {
+        pessoa: true,
+      },
     });
 
     if (!aluno) {
       throw new NotFoundException('Aluno não encontrado.');
     }
 
-    return aluno;
+    const { pessoa, ...dadosAluno} = aluno;
+
+    return {
+      ...dadosAluno,
+      nome: pessoa.nome,
+    };
   }
 
   async cadastrar(dados: CreateAlunoDto) {
@@ -75,7 +83,6 @@ export class AlunosService {
 
         const aluno = await tx.aluno.create({
           data: {
-            nome: dados.nome,
             pessoaId: pessoa.id,
             matricula,
             anoIngresso: dados.anoIngresso,
@@ -142,13 +149,8 @@ export class AlunosService {
       }
 
       const dadosParaAtualizar: {
-        nome?: string;
         situacao?: string;
       } = {};
-
-      if (nome !== undefined) {
-        dadosParaAtualizar.nome = nome;
-      }
 
       if (situacao !== undefined) {
         dadosParaAtualizar.situacao = situacao;

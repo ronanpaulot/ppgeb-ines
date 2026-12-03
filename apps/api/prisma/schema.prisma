@@ -9,11 +9,9 @@ datasource db {
 
 model Aluno {
   id          Int     @id @default(autoincrement())
-  nome        String
   matricula   String  @unique
   situacao    String  @default("Ativo")
   anoIngresso Int
-
   pessoaId Int
   pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
 }
