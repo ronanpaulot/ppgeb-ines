@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "lucide-react": "^1.84.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
