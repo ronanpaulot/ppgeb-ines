@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -12,16 +11,24 @@ import { UpdateAlunoDto } from './update-aluno.dto';
 
 @Injectable()
 export class AlunosService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  listarTodos() {
-    return this.prisma.aluno.findMany({
+  async listarTodos() {
+    const alunos = await this.prisma.aluno.findMany({
+      include: {
+        pessoa: true,
+      },
       orderBy: {
-        nome: 'asc',
+        pessoa: {
+          nome: 'asc',
+        },
       },
     });
+
+    return alunos.map(({ pessoa, ...aluno }) => ({
+      ...aluno,
+      nome: pessoa.nome,
+    }));
   }
 
   async buscarPorId(id: number) {
@@ -39,50 +46,66 @@ export class AlunosService {
   }
 
   async cadastrar(dados: CreateAlunoDto) {
-  try {
-    return await this.prisma.$transaction(async (tx) => {
-      const sequencia = await tx.matriculaSequencia.upsert({
-        where: {
-          anoIngresso: dados.anoIngresso,
-        },
-        create: {
-          anoIngresso: dados.anoIngresso,
-          ultimoSequencial: 1,
-        },
-        update: {
-          ultimoSequencial: {
-            increment: 1,
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const sequencia = await tx.matriculaSequencia.upsert({
+          where: {
+            anoIngresso: dados.anoIngresso,
           },
-        },
-      });
+          create: {
+            anoIngresso: dados.anoIngresso,
+            ultimoSequencial: 1,
+          },
+          update: {
+            ultimoSequencial: {
+              increment: 1,
+            },
+          },
+        });
 
-      const matricula = `30.${dados.anoIngresso}.${String(
-        sequencia.ultimoSequencial,
-      ).padStart(2, '0')}`;
+        const matricula = `30.${dados.anoIngresso}.${String(
+          sequencia.ultimoSequencial,
+        ).padStart(2, '0')}`;
 
-      return tx.aluno.create({
-        data: {
-          nome: dados.nome,
-          matricula,
-          anoIngresso: dados.anoIngresso,
-          ...(dados.situacao ? { situacao: dados.situacao } : {}),
-        },
+        const pessoa = await tx.pessoa.create({
+          data: {
+            nome: dados.nome,
+          },
+        });
+
+        const aluno = await tx.aluno.create({
+          data: {
+            nome: dados.nome,
+            pessoaId: pessoa.id,
+            matricula,
+            anoIngresso: dados.anoIngresso,
+            ...(dados.situacao ? { situacao: dados.situacao } : {}),
+          },
+          include: {
+            pessoa: true,
+          },
+        });
+        const { pessoa: pessoaAssociada, ...dadosAluno } = aluno;
+
+        return {
+          ...dadosAluno,
+          nome: pessoaAssociada.nome,
+        };
       });
-    });
-  } catch (erro) {
-    if (
-      typeof erro === 'object' &&
-      erro !== null &&
-      'code' in erro &&
-      erro.code === 'P2002'
-    ) {
-      throw new ConflictException(
-        'Já existe um aluno cadastrado com esta matrícula.',
-      );
+    } catch (erro) {
+      if (
+        typeof erro === 'object' &&
+        erro !== null &&
+        'code' in erro &&
+        erro.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Já existe um aluno cadastrado com esta matrícula.',
+        );
+      }
+
+      throw erro;
     }
-
-    throw erro;
-  }
   }
 
   async atualizar(id: number, dados: UpdateAlunoDto) {
@@ -94,11 +117,55 @@ export class AlunosService {
       );
     }
 
-    return this.prisma.aluno.update({
-      where: {
-        id,
-      },
-      data: dados,
+    const nome = dados.nome;
+    const situacao = dados.situacao;
+
+    return this.prisma.$transaction(async (tx) => {
+      const alunoParaAtualizar = await tx.aluno.findUniqueOrThrow({
+        where: {
+          id,
+        },
+        select: {
+          pessoaId: true,
+        },
+      });
+
+      if (nome !== undefined) {
+        await tx.pessoa.update({
+          where: {
+            id: alunoParaAtualizar.pessoaId,
+          },
+          data: {
+            nome: nome,
+          },
+        });
+      }
+
+      const dadosParaAtualizar: {
+        nome?: string;
+        situacao?: string;
+      } = {};
+
+      if (nome !== undefined) {
+        dadosParaAtualizar.nome = nome;
+      }
+
+      if (situacao !== undefined) {
+        dadosParaAtualizar.situacao = situacao;
+      }
+
+      const alunoAtualizado = await tx.aluno.update({
+        where: { id },
+        data: dadosParaAtualizar,
+        include: { pessoa: true },
+      });
+
+      const { pessoa, ...dadosAluno } = alunoAtualizado;
+
+      return {
+        ...dadosAluno,
+        nome: pessoa.nome,
+      };
     });
   }
 

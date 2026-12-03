@@ -8,11 +8,20 @@ datasource db {
 }
 
 model Aluno {
-  id  Int @id @default(autoincrement())
-  nome String
-  matricula String @unique
-  situacao String @default("Ativo")
+  id          Int     @id @default(autoincrement())
+  nome        String
+  matricula   String  @unique
+  situacao    String  @default("Ativo")
   anoIngresso Int
+
+  pessoaId Int
+  pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+}
+
+model Pessoa {
+  id     Int     @id @default(autoincrement())
+  nome   String
+  alunos Aluno[]
 }
 
 model MatriculaSequencia {
