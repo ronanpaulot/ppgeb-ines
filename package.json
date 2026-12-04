@@ -4,5 +4,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "scripts": {
+    "dev": "concurrently \"npm.cmd run start:dev --prefix apps/api\" \"npm.cmd run dev --prefix apps/web\""
   }
 }

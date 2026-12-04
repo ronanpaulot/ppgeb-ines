@@ -3,3 +3,7 @@
 !.env.example
 # Dependências do Node.js
 node_modules/
+
+# Arquivos gerados pelo TypeScript
+apps/api/dist/
+apps/api/*.tsbuildinfo
