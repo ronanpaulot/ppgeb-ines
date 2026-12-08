@@ -5,6 +5,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { InstituicoesModule } from './instituicoes/instituicoes.module';
+import { TiposVinculoInstitucionalModule } from './tipos-vinculo-institucional/tipos-vinculo-institucional.module';
+import { VinculosInstitucionaisModule } from './vinculos-institucionais/vinculos-institucionais.module';
 
 @Module({
   imports: [
@@ -14,6 +16,8 @@ import { InstituicoesModule } from './instituicoes/instituicoes.module';
     PrismaModule,
     AlunosModule,
     InstituicoesModule,
+    TiposVinculoInstitucionalModule,
+    VinculosInstitucionaisModule,
   ],
   controllers: [AppController],
   providers: [AppService],
