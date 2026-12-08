@@ -8,48 +8,69 @@ datasource db {
 }
 
 model Aluno {
-  id          Int    @id @default(autoincrement())
-  matricula   String @unique
-  situacao    String @default("Ativo")
+  id          Int     @id @default(autoincrement())
+  matricula   String  @unique
+  situacao    String  @default("Ativo")
   anoIngresso Int
-  pessoaId    Int
-  pessoa      Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+  pessoaId Int
+  pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
 }
 
 model Pessoa {
-  id       Int                    @id @default(autoincrement())
-  nome     String
-  alunos   Aluno[]
-  docente  Docente?
+  id     Int     @id @default(autoincrement())
+  nome   String
+  alunos Aluno[]
+  docente Docente?
   vinculos VinculoInstitucional[]
 }
 
 model VinculoInstitucional {
-  id            Int         @id @default(autoincrement())
-  tipo          String
+  id     Int     @id @default(autoincrement())
   instituicaoId Int
-  pessoaId      Int
-  pessoa        Pessoa      @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
-  instituicao   Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
-  situacao      String
-  dataInicio    DateTime
-  dataTermino   DateTime?
+  pessoaId Int
+  pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+  instituicao Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+  situacao String @default("Ativo")
+  dataInicio DateTime
+  dataTermino DateTime?
+  historicos HistoricoTipoVinculo[]
+
+}
+
+model TipoVinculoInstitucional {
+  id Int @id @default(autoincrement())
+  nome String @unique
+  ativo Boolean @default(true)
+  historicos HistoricoTipoVinculo[]
+}
+
+model HistoricoTipoVinculo {
+  id Int @id @default(autoincrement())
+  vinculoId Int
+  vinculo VinculoInstitucional @relation(fields: [vinculoId], references: [id], onDelete: Restrict)
+  tipoVinculoId Int
+  tipoVinculo TipoVinculoInstitucional @relation(fields: [tipoVinculoId], references: [id], onDelete: Restrict)
+  dataInicio DateTime
+  dataTermino DateTime?
+  situacao String @default("Ativo")
 }
 
 model Instituicao {
-  id       Int                    @id @default(autoincrement())
-  nome     String                 @unique
-  sigla    String?                @unique
+  id Int @id @default(autoincrement())
+  nome String @unique
+  sigla String? @unique
   vinculos VinculoInstitucional[]
 }
 
 model Docente {
-  id       Int    @id @default(autoincrement())
-  pessoaId Int    @unique
+  id    Int   @id @default(autoincrement())
+  pessoaId Int @unique
   pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
 }
 
+
+
 model MatriculaSequencia {
-  anoIngresso      Int @id @map("ano")
-  ultimoSequencial Int @default(0) @map("ultimoNumero")
+anoIngresso      Int @id @map("ano")
+ultimoSequencial Int @default(0) @map("ultimoNumero")
 }
