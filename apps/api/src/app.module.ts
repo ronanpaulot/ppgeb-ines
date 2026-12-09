@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { InstituicoesModule } from './instituicoes/instituicoes.module';
 import { TiposVinculoInstitucionalModule } from './tipos-vinculo-institucional/tipos-vinculo-institucional.module';
 import { VinculosInstitucionaisModule } from './vinculos-institucionais/vinculos-institucionais.module';
+import { HistoricoTipoVinculoModule } from './historico-tipo-vinculo/historico-tipo-vinculo.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { VinculosInstitucionaisModule } from './vinculos-institucionais/vinculos
     InstituicoesModule,
     TiposVinculoInstitucionalModule,
     VinculosInstitucionaisModule,
+    HistoricoTipoVinculoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
