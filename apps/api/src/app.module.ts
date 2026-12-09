@@ -9,6 +9,9 @@ import { TiposVinculoInstitucionalModule } from './tipos-vinculo-institucional/t
 import { VinculosInstitucionaisModule } from './vinculos-institucionais/vinculos-institucionais.module';
 import { HistoricoTipoVinculoModule } from './historico-tipo-vinculo/historico-tipo-vinculo.module';
 import { DepartamentosModule } from './departamentos/departamentos.module';
+import { CursosService } from './cursos/cursos.service';
+import { CursosController } from './cursos/cursos.controller';
+import { CursosModule } from './cursos/cursos.module';
 
 @Module({
   imports: [
@@ -22,8 +25,9 @@ import { DepartamentosModule } from './departamentos/departamentos.module';
     VinculosInstitucionaisModule,
     HistoricoTipoVinculoModule,
     DepartamentosModule,
+    CursosModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, CursosController],
+  providers: [AppService, CursosService],
 })
 export class AppModule {}

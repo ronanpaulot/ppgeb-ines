@@ -55,12 +55,32 @@ model HistoricoTipoVinculo {
   situacao String @default("Ativo")
 }
 
+model Curso {
+  id            Int          @id @default(autoincrement())
+  siglaGeral    String
+  tipoCurso     String
+  nomePrograma  String
+  siglaPrograma String
+  nome          String
+  grau          String
+  turnos        String[]
+  modalidade    String
+  areaBasica    String
+  areaAvaliacao String
+  departamentoId Int
+
+  departamento Departamento @relation(fields: [departamentoId], references: [id], onDelete: Restrict)
+
+  @@unique([departamentoId, nome])
+}
+
 model Departamento{
   id Int @id @default(autoincrement())
   nome String 
   sigla String 
   instituicaoId Int
   instituicao Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+  cursos Curso[]
 
   @@unique([instituicaoId, nome])
   @@unique([instituicaoId, sigla])
@@ -73,6 +93,8 @@ model Instituicao {
   vinculos VinculoInstitucional[]
   departamentos Departamento[]
 }
+
+
 
 model Docente {
   id    Int   @id @default(autoincrement())
