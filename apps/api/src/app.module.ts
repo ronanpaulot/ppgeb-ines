@@ -8,6 +8,7 @@ import { InstituicoesModule } from './instituicoes/instituicoes.module';
 import { TiposVinculoInstitucionalModule } from './tipos-vinculo-institucional/tipos-vinculo-institucional.module';
 import { VinculosInstitucionaisModule } from './vinculos-institucionais/vinculos-institucionais.module';
 import { HistoricoTipoVinculoModule } from './historico-tipo-vinculo/historico-tipo-vinculo.module';
+import { DepartamentosModule } from './departamentos/departamentos.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { HistoricoTipoVinculoModule } from './historico-tipo-vinculo/historico-t
     TiposVinculoInstitucionalModule,
     VinculosInstitucionaisModule,
     HistoricoTipoVinculoModule,
+    DepartamentosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

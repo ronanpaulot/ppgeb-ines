@@ -55,11 +55,23 @@ model HistoricoTipoVinculo {
   situacao String @default("Ativo")
 }
 
+model Departamento{
+  id Int @id @default(autoincrement())
+  nome String 
+  sigla String 
+  instituicaoId Int
+  instituicao Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+
+  @@unique([instituicaoId, nome])
+  @@unique([instituicaoId, sigla])
+}
+
 model Instituicao {
   id Int @id @default(autoincrement())
   nome String @unique
   sigla String? @unique
   vinculos VinculoInstitucional[]
+  departamentos Departamento[]
 }
 
 model Docente {
