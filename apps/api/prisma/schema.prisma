@@ -14,6 +14,7 @@ model Aluno {
   anoIngresso Int
   pessoaId Int
   pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+  turmas AlunoTurma[]
 }
 
 model Pessoa {
@@ -68,11 +69,70 @@ model Curso {
   areaBasica    String
   areaAvaliacao String
   departamentoId Int
+  areasConcentracao AreaConcentracao[]
+  disciplinas Disciplina[]
 
   departamento Departamento @relation(fields: [departamentoId], references: [id], onDelete: Restrict)
 
   @@unique([departamentoId, nome])
 }
+
+
+model AreaConcentracao {
+  id       Int    @id @default(autoincrement())
+  nome     String
+  cursoId  Int
+
+  curso           Curso           @relation(fields: [cursoId], references: [id], onDelete: Restrict)
+  linhasPesquisa  LinhaPesquisa[]
+
+  @@unique([cursoId, nome])
+}
+
+model LinhaPesquisa {
+  id                    Int    @id @default(autoincrement())
+  nome                  String
+  areaConcentracaoId    Int
+  disciplinas Disciplina[]
+
+  areaConcentracao AreaConcentracao @relation(fields: [areaConcentracaoId], references: [id], onDelete: Restrict)
+
+  @@unique([areaConcentracaoId, nome])
+}
+
+model Disciplina {
+  id             Int     @id @default(autoincrement())
+  codigo         String
+  nome           String
+  ementa         String?
+  cargaHoraria   Int
+  creditos       Int
+  cursoId        Int
+  linhaPesquisaId Int?
+  ofertas OfertaDisciplina[]
+  preRequisitos             PreRequisitoDisciplina[] @relation("DisciplinaPreRequisitos")
+  exigidaComoPreRequisito   PreRequisitoDisciplina[] @relation("DisciplinaExigida")
+
+  curso Curso @relation(fields: [cursoId], references: [id], onDelete: Restrict)
+
+  linhaPesquisa LinhaPesquisa? @relation(fields: [linhaPesquisaId], references: [id], onDelete: Restrict)
+
+  @@unique([cursoId, codigo])
+  @@unique([cursoId, nome])
+}
+
+model PreRequisitoDisciplina {
+  id             Int @id @default(autoincrement())
+  disciplinaId   Int
+  preRequisitoId Int
+
+  disciplina Disciplina @relation("DisciplinaPreRequisitos",fields: [disciplinaId],references: [id],onDelete: Restrict)
+
+  preRequisito Disciplina @relation("DisciplinaExigida",fields: [preRequisitoId],references: [id],onDelete: Restrict)
+
+  @@unique([disciplinaId, preRequisitoId])
+}
+
 
 model Departamento{
   id Int @id @default(autoincrement())
@@ -94,17 +154,134 @@ model Instituicao {
   departamentos Departamento[]
 }
 
+enum SituacaoPeriodoLetivo {
+  PLANEJADO
+  EM_ANDAMENTO
+  ENCERRADO
+}
+
+model PeriodoLetivo {
+  id              Int                    @id @default(autoincrement())
+  ano             Int
+  semestre        Int
+  dataInicio      DateTime               @db.Date
+  dataFim         DateTime               @db.Date
+  inicioMatriculas DateTime              @db.Date
+  fimMatriculas    DateTime              @db.Date
+  situacao        SituacaoPeriodoLetivo  @default(PLANEJADO)
+  ofertas OfertaDisciplina[]
+
+  @@unique([ano, semestre])
+}
+
+model MatriculaSequencia {
+anoIngresso      Int @id @map("ano")
+ultimoSequencial Int @default(0) @map("ultimoNumero")
+}
+
+model Turma {
+  id                 Int @id @default(autoincrement())
+  codigo             String
+  ofertaDisciplinaId Int
+  docentes DocenteTurma[]
+  ofertaDisciplina OfertaDisciplina @relation(fields: [ofertaDisciplinaId], references: [id], onDelete: Restrict)
+  alunos AlunoTurma[]
+  @@unique([ofertaDisciplinaId, codigo])
+  avaliacoes Avaliacao[]
+}
+
+model OfertaDisciplina {
+  id             Int @id @default(autoincrement())
+  disciplinaId   Int
+  periodoLetivoId Int
+  turmas Turma[]
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id], onDelete: Restrict)
+
+  periodoLetivo PeriodoLetivo @relation(fields: [periodoLetivoId], references: [id], onDelete: Restrict)
+
+  @@unique([disciplinaId, periodoLetivoId])
+  
+}
 
 
 model Docente {
   id    Int   @id @default(autoincrement())
   pessoaId Int @unique
   pessoa   Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Restrict)
+  turmas DocenteTurma[]
+}
+
+model DocenteTurma {
+  id        Int @id @default(autoincrement())
+  turmaId   Int
+  docenteId Int
+
+  turma   Turma   @relation(fields: [turmaId], references: [id], onDelete: Restrict)
+  docente Docente @relation(fields: [docenteId], references: [id], onDelete: Restrict)
+
+  @@unique([turmaId, docenteId])
+}
+
+enum SituacaoAlunoTurma {
+  MATRICULADO
+  TRANCADO
+  CANCELADO
+  APROVADO
+  REPROVADO
+}
+
+model AlunoTurma {
+  id       Int @id @default(autoincrement())
+  alunoId  Int
+  turmaId  Int
+  notas Nota[]
+  situacao SituacaoAlunoTurma @default(MATRICULADO)
+  frequencias Frequencia[]
+
+  aluno Aluno @relation(fields: [alunoId], references: [id], onDelete: Restrict)
+  turma Turma @relation(fields: [turmaId], references: [id], onDelete: Restrict)
+
+  @@unique([alunoId, turmaId])
+}
+
+model Avaliacao {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  descricao String?
+  turmaId   Int
+
+  turma Turma  @relation(fields: [turmaId], references: [id], onDelete: Restrict)
+  notas Nota[]
+}
+
+model Nota {
+  id             Int      @id @default(autoincrement())
+  avaliacaoId    Int
+  alunoTurmaId   Int
+  valor          Decimal  @db.Decimal(3, 1)
+
+  avaliacao  Avaliacao  @relation(fields: [avaliacaoId], references: [id], onDelete: Restrict)
+  alunoTurma AlunoTurma @relation(fields: [alunoTurmaId], references: [id], onDelete: Restrict)
+
+  @@unique([avaliacaoId, alunoTurmaId])
+}
+
+enum SituacaoFrequencia {
+  FALTA
+  FALTA_JUSTIFICADA
+}
+
+model Frequencia {
+  id           Int                @id @default(autoincrement())
+  alunoTurmaId Int
+  data         DateTime           @db.Date
+  situacao     SituacaoFrequencia
+  observacao   String?
+
+  alunoTurma AlunoTurma @relation(fields: [alunoTurmaId], references: [id], onDelete: Restrict)
+
+  @@unique([alunoTurmaId, data])
 }
 
 
 
-model MatriculaSequencia {
-anoIngresso      Int @id @map("ano")
-ultimoSequencial Int @default(0) @map("ultimoNumero")
-}
